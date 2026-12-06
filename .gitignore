@@ -1,1 +1,8 @@
 /.vs/
+.vscode/
+.idea/
+*.exe
+*.o
+*.obj
+*.out
+a.out

@@ -1,0 +1,37 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  compile:
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile every program
+        run: |
+          set -u
+          status=0
+          for f in chapter-*/examples/*.cpp chapter-*/source-code/*.cpp; do
+            name=$(basename "$f")
+            if [[ "$name" == *buggy* ]]; then
+              # Drill starters are broken on purpose and must NOT compile.
+              if ${{ matrix.compiler }} -std=c++17 -fsyntax-only "$f" 2>/dev/null; then
+                echo "::error file=$f::drill starter compiled, but it should fail"; status=1
+              else
+                echo "ok (fails as intended)  $f"
+              fi
+            else
+              if ${{ matrix.compiler }} -std=c++17 -Wall -o /tmp/prog "$f"; then
+                echo "ok  $f"
+              else
+                echo "::error file=$f::failed to compile"; status=1
+              fi
+            fi
+          done
+          exit $status
