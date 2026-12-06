@@ -45,7 +45,9 @@
 #include<stdexcept>
 
 //------------------------------------------------------------------------------
-#if __GNUC__ && __GNUC__ < 5
+// PPP2 Resources compatibility fix (not in the author's original): clang also defines __GNUC__ as 4,
+// so the original test wrongly enabled this pre-C++11 workaround and broke clang++ builds on macOS/Linux.
+#if __GNUC__ && __GNUC__ < 5 && !__clang__
 inline ios_base& defaultfloat(ios_base& b)	// to augment fixed and scientific as in C++11
 {
 	b.setf(ios_base::fmtflags(0), ios_base::floatfield);

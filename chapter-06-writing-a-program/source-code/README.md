@@ -8,7 +8,7 @@ All needed filenames and the header are in this directory. Use these copies inst
 | calculator01.cpp | §6.7 p208 | Reconstructed from scan because the named direct download is unavailable; intentionally waits for lookahead. |
 | calculator02_book_checkpoint.cpp | §§6.7–6.9, pp209–216 | Reconstructed historical book checkpoint; preserves remaining control-flow limitations. |
 | calculator02buggy.cpp | Drill p217 | Scan-aligned adaptation of official purposely broken drill; exactly five seeded compile faults and three logic faults retained. This is the starter, not a solved drill. |
-| std_lib_facilities.h | Book includes | Author-provided PPP2 C++11 support header. |
+| std_lib_facilities.h | Book includes | Author-provided PPP2 C++11 support header, with one labelled compatibility fix (line 50) so it also builds with clang++ on macOS and Linux. Nothing else changed. |
 
 Build one program at a time from this directory (Windows example, with clang++ installed):
 

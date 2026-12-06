@@ -30,7 +30,7 @@ clang++ -std=c++17 calculator00.cpp -o calculator00
 
 On Windows, give the output an `.exe` name (`-o calculator00.exe`) and run `.\calculator00.exe`.
 
-Each chapter folder is self-contained. The `std_lib_facilities.h` header the book uses sits next to the code that needs it.
+Each chapter folder is self-contained. The `std_lib_facilities.h` header the book uses sits next to the code that needs it. It is the author's header with one labelled fix: the original fails to compile with clang++ on macOS and Linux.
 
 ## About the code
 
