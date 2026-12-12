@@ -1,0 +1,7 @@
+# Reference solution verification notes
+
+All seven runnable exercise reference candidates compiled with clang++ -std=c++14 -Wall -Wextra -pedantic. Twenty-four scripted input/output cases exercised arithmetic grouping, suffix factorial precedence and domain errors, duplicate names, grammar/dot validation, deterministic Bulls & Cows, decimal assembly and overflow-safe combinations/permutations; see research/chapter06/qa/teacher-solution-tests.txt. The first build of Exercise 6 failed because a global helper name collided with std::conjunction in installed headers. Renamed it to is_conjunction and retested. This is evidence that verification is necessary even with a conceptually correct solution.
+
+Exercise 4 and 8 exact prior-chapter prompt text remains unavailable in the Chapter 6 scan. Their references record provisional assumptions; do not represent them as exact prior exercise parity. Exercise 5 and 7 are grammar specifications without required programs. Exercise 1 revisits the exploratory, first-version and final-version Try This tasks; use the specific source checkpoints and teacher guide.
+
+The sample code uses standard-library headers (no need for online helper) and explicitly keeps the book's familiar parser names for exercises 2 and 3. Its x/= interface follows the drill; it rejects invalid boundaries and permits clean EOF/quit, an explicitly labelled supplement to the source's historical flaws.

@@ -1,0 +1,2 @@
+One submitted line per sentence is the companion interface. Reading words with >> honors the book's whitespace-separated dot rule; the line boundary makes a missing dot detectable without waiting for end-of-file. The article is supported because the exercise itself gives an example using it. This is an explicit extension from Exercise 5.
+Revision 2: initial uppercase The accepted, lowercase the elsewhere, separate dot required, attached or absent dot rejected. A final nonempty line at EOF counts as a submitted record.

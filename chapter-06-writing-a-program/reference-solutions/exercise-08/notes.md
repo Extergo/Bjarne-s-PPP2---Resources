@@ -1,0 +1,1 @@
+The Chapter 5 Exercise 12 prompt is not included in our Chapter 6 scan. This solution chooses four distinct lowercase letters, randomizes the secret by default and supports a fixed test secret on the command line. Verify prior exercise assumptions against the physical Chapter 5 before certifying parity.

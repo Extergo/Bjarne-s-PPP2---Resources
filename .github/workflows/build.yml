@@ -17,9 +17,10 @@ jobs:
         run: |
           set -u
           status=0
-          for f in chapter-*/examples/*.cpp chapter-*/source-code/*.cpp; do
+          shopt -s nullglob globstar
+          for f in chapter-*/source-code/*.cpp chapter-*/reference-solutions/**/*.cpp; do
             name=$(basename "$f")
-            if [[ "$name" == *buggy* ]]; then
+            if [[ "$name" == *buggy* || "$name" == 00-original-starter.cpp ]]; then
               # Drill starters are broken on purpose and must NOT compile.
               if ${{ matrix.compiler }} -std=c++17 -fsyntax-only "$f" 2>/dev/null; then
                 echo "::error file=$f::drill starter compiled, but it should fail"; status=1

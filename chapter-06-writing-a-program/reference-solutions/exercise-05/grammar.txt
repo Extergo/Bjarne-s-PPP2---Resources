@@ -1,0 +1,7 @@
+Sentence    = Clause { Conjunction Clause }
+Clause      = [ Article ] Noun Verb
+Article     = "the"
+Conjunction = "and" | "or" | "but"
+Noun        = "birds" | "fish" | "C++"
+Verb        = "fly" | "swim" | "rules"
+Brackets mean optional; braces mean repetition. Evaluate only structure, not semantic plausibility. Companion case policy: "the" in any allowed article position; allow "The" only at sentence start. This is an explicit supplemental normalization; the source grammar is preserved.

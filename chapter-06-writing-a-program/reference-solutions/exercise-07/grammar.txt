@@ -1,0 +1,10 @@
+Expression = Or
+Or         = Xor { "|" Xor }
+Xor        = And { "^" And }
+And        = Unary { "&" Unary }
+Unary      = "!" Unary | "~" Unary | Primary
+Primary    = Integer | Identifier | "(" Expression ")"
+Integer    = integer-literal
+Identifier = a name such as x, y or z
+Binding: unary > & > ^ > |. Repeated binary operations are left associative.
+C++ caveat: ! is logical negation (returns bool); ~ is bitwise complement.

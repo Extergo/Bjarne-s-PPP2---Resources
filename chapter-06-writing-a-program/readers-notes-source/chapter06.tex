@@ -1,0 +1,393 @@
+% Reader's Notes, Chapter 6: Writing a Program (PPP2, printed pp. 173-220)
+% Every page reference was checked against the scan; every runtime claim was tested.
+% Evidence: research/process/2026-12-12-readers-notes.md
+\documentclass{ppp2notes}
+\chapternumber{6}
+\chaptertitle{Writing a Program}
+\bookpages{173--220}
+\notesdate{December 2026}
+
+\begin{document}
+\makecover
+
+% ======================================================================= front matter
+\tableofcontents
+\vspace{0.6\baselineskip}
+
+\section*{\fontsize{20}{24}\selectfont How to use these notes}
+\addcontentsline{toc}{section}{How to use these notes}
+{\color{accent}\rule{\linewidth}{0.8pt}}\par
+
+These notes sit beside Chapter~6; they don't replace a single page of it. Bjarne does the
+teaching. Read the chapter in order, and type and run his programs as he presents
+them, with his names and his \code{std\_lib\_facilities.h}. Keep these pages open to one
+side and glance at the notes for a page when you reach it, not before.
+
+They assume you have finished Chapter~5 and its exercises, so nothing here explains
+\code{cin}, vectors or \code{error()}. Each note carries its printed page in the margin and
+is one of three kinds:
+
+\begin{itemize}
+  \item {\color{accent}\textsc{careful}} — something that can genuinely bite: undefined
+        behaviour, a crash, a program that seems to hang, or a file that doesn't match your book.
+  \item {\color{quiet}\textsc{meant to happen}} — a failure Bjarne built in on purpose. The note
+        only confirms, once you've met it, that it's intended. If you haven't hit it yet, skip it
+        and let him surprise you.
+  \item {\color{quiet}\textsc{your call}} — an exercise leaves a decision to you. The note names
+        the decision; it doesn't make it.
+\end{itemize}
+
+At the back, \emph{Check your work} has short answers to the 27 review questions and a note
+for each exercise. Try first; the answers will still be there.
+
+The files that come with these notes: \file{source-code/} holds the programs the book names,
+matched to this printing, and the header; \file{reference-solutions/} holds one worked
+answer per exercise. The book itself you bring.
+
+% ======================================================================= notes in book order
+\clearpage
+\booksection{6.1–6.2}{A problem; thinking about the problem}{174–178}
+\quietsection{Nothing here can bite. It's worth reading twice, though: the rest of the chapter
+leans on the idea of a small, limited first version.}
+
+\booksection{6.3}{Back to the calculator!}{178–188}
+
+\begin{careful}{179}{Try something it wasn't built for}
+Go ahead and give the first program \type{9/3} or \type{abc}. Whatever number comes back
+means nothing. When \code{op} isn't \code{+} or \code{-}, \code{res} is never given a value,
+and reading an uninitialised \code{int} is undefined behaviour. Compile with warnings on and
+your compiler will probably point straight at it. Bjarne owns up on p.\,180: in the rush,
+checking the input was ``forgotten''.
+\end{careful}
+
+\begin{careful}{180}{An error() nobody catches}
+The loop version checks its input with \code{error()}, which throws. Nothing in this small
+\code{main()} catches it, so \type{2+x} or a stray letter ends the program on the spot: no
+message, and \code{keep\_window\_open()} never runs. On Windows the exit code is something like
+0xC0000409. The \code{try}/\code{catch} arrives with the first full calculator on p.\,203.
+\end{careful}
+
+\begin{careful}{180}{Dividing by zero in int}
+This version computes in \code{int}, so \type{7/2x} gives 3; that's just integer division.
+\type{1/0x} is another matter: dividing an \code{int} by zero is undefined behaviour, and on
+a PC the processor stops the program outright (Windows reports 0xC0000094).
+\end{careful}
+
+\begin{intended}{181}{1+2*3 gave 9}
+If \type{1+2*3x} printed 9 and \type{1-2*3x} printed $-3$, you've seen exactly what Bjarne
+wanted you to see. He explains it right away on p.\,181.
+\end{intended}
+
+\begin{careful}{183}{Token, in other people's code}
+Your printing makes \code{Token} a plain class with two public members and builds tokens
+like \code{Token\{'+'\}}. Code from Bjarne's website, and most copies around the web, gives
+\code{Token} constructors instead. That's an older version of the same program, not a
+mistake in your book. The files in \file{source-code/} follow your printing.
+\end{careful}
+
+\begin{careful}{185}{The vector loop is a sketch}
+The code on p.\,185 calls \code{get\_token()}, which isn't written until §6.8 (p.\,212).
+Read it; don't try to build it.
+\end{careful}
+
+\begin{intended}{186}{The Try This gets messy}
+There's no program to find for this one. It's meant to be done on paper, and it's meant to
+get awkward quickly. That awkwardness is what sends Bjarne back to the drawing board.
+\end{intended}
+
+\booksection{6.4}{Grammars}{188–195}
+
+\begin{intended}{189}{\% is in the grammar}
+If you noticed \code{\%} in the grammar and wondered whether it survives: it doesn't, and
+p.\,201 says why.
+\end{intended}
+
+\booksection{6.5}{Turning a grammar into code}{195–203}
+
+\begin{careful}{197}{Don't run the first expression()}
+The first try calls \code{expression()} before it reads anything, so it calls itself until the
+stack runs out. Bjarne says as much on p.\,198. If you run it anyway, expect a crash with no
+message, not a polite error.
+\end{careful}
+
+\begin{intended}{198}{1-2-3 came out as 2}
+The second try groups from the right, so \type{1-2-3} becomes $1-(2-3)$. Bjarne finds this
+on p.\,198 and explains the grouping on p.\,199.
+\end{intended}
+
+\begin{intended}{201}{\% won't compile}
+If your \code{term()} with \code{\%} fails to compile, you've reproduced p.\,201 exactly.
+\end{intended}
+
+\begin{careful}{202}{Division by zero with double}
+Keep Bjarne's check, but know what you'd get without it. On today's PCs, a \code{double}
+divided by zero normally doesn't crash; it quietly gives \code{inf}. The hardware stop he
+describes is what happens with \code{int}, as in the p.\,180 program.
+\end{careful}
+
+\booksection{6.6}{Trying the first version}{203–208}
+
+\begin{careful}{203}{Which calculator00.cpp}
+The file in \file{source-code/} is the p.\,203 program. It's adapted from Bjarne's download
+only so that its \code{Token} matches your printing. It prints results without the
+\code{=}; adding \code{=} is the p.\,205 change, so make it in your own copy when you get there.
+\end{careful}
+
+\begin{intended}{204}{Silence, then the wrong answers}
+No reply after \type{2} and \type{3}? An answer of 2 after you type \type{4}, and 5 for
+\type{5+6}? That's the puzzle Bjarne sets on pp.\,204--205; he works it out on p.\,206.
+\end{intended}
+
+\begin{careful}{204}{It asks for a character after Bad token}
+When an error ends the program, the \code{catch} block calls \code{keep\_window\_open()}, which
+waits for you to type a character and press Enter. It hasn't hung.
+\end{careful}
+
+\booksection{6.7}{Trying the second version}{208–209}
+
+\begin{careful}{208}{calculator01.cpp is rebuilt}
+Bjarne's site has no \file{calculator01.cpp} (the link is dead). The file here is rebuilt
+from your book's description of the change and from the first version, and it says so at
+the top.
+\end{careful}
+
+\begin{intended}{208}{Answers arrive one expression late}
+If each answer appears only once you've started the next expression, that's the ``a bit slow''
+behaviour Bjarne describes on p.\,208.
+\end{intended}
+
+\booksection{6.8}{Token streams}{209–215}
+
+\begin{careful}{209}{q right after a print}
+The run on p.\,209 shows \type{q} ending the program cleanly after a result. The code above it
+doesn't quite do that. After printing for \code{;}, the loop still calls
+\code{expression()}, which takes your \type{q} as the start of a new expression and stops with
+\code{primary expected}. A \type{q} at the very start exits cleanly; \type{2;q} prints
+\code{=2} and then fails. It isn't your typing, and it isn't a bug you introduced.
+\file{calculator02\_book\_checkpoint.cpp} keeps this behaviour, and the drill inherits it.
+\end{careful}
+
+\begin{careful}{211}{Token\_stream, elsewhere}
+Your printing starts \code{full} off as \code{false} inside the class. Older copies of the code
+give \code{Token\_stream} an explicit constructor that does the same job. Either way the
+buffer starts empty.
+\end{careful}
+
+\begin{careful}{213}{End of input inside get()}
+\code{get()} reads with \code{cin>{}>ch} and never checks whether that worked. If you end input
+(Ctrl+Z then Enter on Windows, Ctrl+D elsewhere), \code{ch} keeps whatever it held, so what
+follows is unpredictable. In practice you'll usually see \code{Bad token}, sometimes after a
+stray \code{=}. Treat it as a gap in the prototype, not a feature.
+\end{careful}
+
+\booksection{6.9}{Program structure}{215–216}
+
+\begin{intended}{216}{It'll (still) drive you nuts}
+Finding the assembled calculator awkward is the point of this Try This. Use
+\file{calculator02\_book\_checkpoint.cpp}: it's your book's program as printed, the
+\type{q} quirk from p.\,209 included.
+\end{intended}
+
+\booksection{}{Drill}{217}
+
+\begin{careful}{217}{calculator02buggy.cpp}
+This is Bjarne's drill file, adapted only so that its \code{Token} matches your printing. Every
+fault he planted is still there; nothing was repaired for you. Keep an untouched copy.
+\end{careful}
+
+\begin{careful}{217}{After steps 2 and 3}
+Once \type{q} becomes \type{x} and \code{;} becomes \code{=}, the p.\,209 behaviour comes
+along: \type{2=x} prints \code{=2} and then stops with \code{primary expected}. It's not one of
+the three logic errors, so don't count it as one.
+\end{careful}
+
+\begin{yourcall}{217}{Making the greeting true}
+Step 5 asks the greeting to explain how to print and exit, but exiting straight after a
+print still fails. The book doesn't ask you to fix the loop. If you want to, finish the drill
+as written first, then fix a copy.
+\end{yourcall}
+
+\booksection{}{Exercises}{218–220}
+
+\begin{careful}{218}{Ex.\,3: 13! doesn't fit}
+If you follow the hint and compute \code{x!} in \code{int}, 12! = 479\,001\,600 is the largest
+that fits in a 32-bit \code{int}. 13! overflows, and signed overflow is undefined behaviour,
+so you may get a wrong number with no warning at all.
+\end{careful}
+
+\begin{yourcall}{218}{Ex.\,3: what counts as x}
+Decide what happens for negative numbers, for \type{2.5!} (the hint's conversion to
+\code{int} quietly drops the .5) and for values that are too large. Then make your program
+say so.
+\end{yourcall}
+
+\begin{yourcall}{218}{Ex.\,4: keep your Chapter 4 rules}
+This reworks your Chapter~4 exercise~19. Keep that program's rules for how input ends and
+what a repeated name does; they aren't restated here.
+\end{yourcall}
+
+\begin{yourcall}{218}{Ex.\,5: The and the}
+Is \emph{The} at the start of a sentence the same word as \emph{the}? The book's example uses
+both. Decide.
+\end{yourcall}
+
+\begin{yourcall}{219}{Ex.\,6: where a sentence ends}
+Reading words with \code{>{}>} skips newlines, so a missing dot only shows up at the next word
+or at end of input. Decide where one sentence stops; one sentence per line is a sensible rule.
+\end{yourcall}
+
+\begin{yourcall}{219}{Ex.\,7: ! and \textasciitilde}
+In C++, \code{!} is logical \emph{not} (anything non-zero becomes 0); \code{\textasciitilde}
+flips each bit. The exercise describes both as bit operations. A grammar doesn't care, but
+write down which you mean.
+\end{yourcall}
+
+\begin{yourcall}{219}{Ex.\,8: keep your Chapter 5 rules}
+Carry over your Chapter~5 exercise~12 rules. Must the letters be different? Lowercase only?
+What counts as an invalid guess?
+\end{yourcall}
+
+\begin{yourcall}{219}{Ex.\,9: odd digit strings}
+Decide what to do with leading zeros (\type{0042}), more than four digits, and anything that
+isn't a digit.
+\end{yourcall}
+
+\begin{careful}{219}{Ex.\,10: don't compute 60!}
+The formulas use factorials, but 60! is far beyond any integer type. For \(P(60,3)\) multiply
+$60\times59\times58$ instead. Even then, pick a type and check the range before each
+multiplication; overflow is undefined behaviour.
+\end{careful}
+
+\begin{yourcall}{220}{Ex.\,10: what counts as bad input}
+The exercise asks for good messages for every bad input. Decide what's bad: the second number
+bigger than the first, negatives, zero, a choice that is neither permutation nor combination.
+\end{yourcall}
+
+% ======================================================================= check your work
+\partheading{Check your work}{Review answers and exercise notes. Try first.}
+
+\subsection*{\itshape Review, pp.\,217–218}
+\vspace{-0.3\baselineskip}
+{\small\color{quiet}Short answers in my words, not the book's. If yours says the same thing
+differently, it's right.}
+
+\answer{1}{Writing a program forces you to understand the problem precisely, and the program
+you end up with should be one you understand too. The code expresses that understanding.}
+\answer{2}{Read arithmetic expressions typed by a user, evaluate them with the usual
+precedence and parentheses, print each result, and report bad input instead of
+misbehaving. Leave out anything the first version doesn't need.}
+\answer{3}{Find the separate jobs (reading input, recognising tokens, evaluating, talking to the
+user), give each a clear interface, build and test them separately, then put them together.}
+\answer{4}{It teaches you about the problem cheaply. Real behaviour exposes wrong assumptions
+before you've built much on top of them.}
+\answer{5}{Every extra feature adds code, interactions and bugs before the core works. Defer
+features on purpose.}
+\answer{6}{Analysis (what and why), design (how the parts fit), implementation (code and
+testing). You go round them more than once.}
+\answer{7}{A concrete example of someone using the program, with the response they should
+see. It turns requirements into something you can test.}
+\answer{8}{To find errors by trying to break the program against its requirements. Passing
+tests don't prove the program is correct.}
+\answer{9}{A Number is a literal. A Primary is a Number or a parenthesised Expression. A Term is
+Primaries joined by \code{*} and \code{/} (and \code{\%} in the grammar). An Expression is Terms
+joined by \code{+} and \code{-}.}
+\answer{10}{The Expression is a single Term: Primary \code{/} Primary. Each Primary is a
+parenthesised Expression made of two Terms, each a single Number: $17+4$ and $5-1$. Value
+$21/4 = 5.25$.}
+\answer{11}{Numbers are recognised when reading tokens: \code{Token\_stream} turns digits into
+a number token, and \code{primary()} just uses its value. A \code{number()} function would have
+nothing left to do.}
+\answer{12}{A unit of input that means something on its own: a number, an operator, a
+parenthesis. It can be several characters long.}
+\answer{13}{A grammar defines which inputs are well formed. A rule says what one named
+category may consist of.}
+\answer{14}{A user-defined type: data plus the operations on it. We use classes to represent
+the ideas in our program directly, such as tokens and token streams.}
+\answer{15}{Give the member an initialiser where it's declared, as with \code{full} in
+\code{Token\_stream} on p.\,211.}
+\answer{16}{A token that isn't \code{+} or \code{-} doesn't belong to this expression; it
+belongs to whoever called \code{expression()}. Putting it back means the caller still gets to
+see it.}
+\answer{17}{Reading the next token to decide what to do, without yet committing to use it.}
+\answer{18}{It stores a token already read so that the next \code{get()} returns it. Without
+it, lookahead would lose input.}
+\answer{19}{\code{\%} needs integer operands, but \code{term()} works on \code{double}s. You'd
+have to decide what \code{\%} means for non-integers, or reject them.}
+\answer{20}{\code{kind} says what sort of token it is; \code{value} holds the number when the
+kind is a number.}
+\answer{21}{Public members are the interface users rely on. Private members are the
+implementation, kept out of reach so users can't break its invariants and you can change it later.}
+\answer{22}{\code{get()} returns the buffered token, marks the buffer empty, and reads no new
+input.}
+\answer{23}{So that \code{;} (print) and \code{q} (quit) are recognised as tokens instead of
+giving \code{Bad token}. They were forgotten in the first version (p.\,214).}
+\answer{24}{From the start: decide how you'll test while working out requirements, and test
+every version.}
+\answer{25}{A type the programmer defines, such as \code{Token}. It lets the code speak in the
+problem's own terms and keep related data together.}
+\answer{26}{Its public members: what a user may call or access, and what those promise.}
+\answer{27}{Libraries are already written, tested and understood, so you spend your time on
+your actual problem.}
+
+\Needspace{10\baselineskip}
+\subsection*{\itshape Exercises, pp.\,218–220}
+\vspace{-0.3\baselineskip}
+{\small\color{quiet}Reference files are in \file{reference-solutions/}. Each is one sound
+answer, not the answer. Where it makes a choice the book leaves open, it says so.}
+
+\exnote{1}{Try This}{No notes here on purpose: what you notice is the exercise.}
+\refs{\file{Try This 01 - exploratory.md}}
+
+\exnote{2}{Braces}{The choice that matters is that a closer must match its opener.
+The book's example, \type{\{(4+5)*6\}/(3+4)}, gives $54/7\approx7.714$;
+\type{\{2+(3*4)\}} gives 14; \type{\{2+3)} must be an error; and plain parentheses must
+still work.}
+\refs{\file{exercise-02/calculator.cpp}}
+
+\exnote{3}{Factorial}{Change the grammar first: a new level between Term and Primary.
+\type{7*8!} gives 282\,240, \type{3*4!} gives 72, \type{0!} gives 1. The reference departs
+from the hint: it computes in \code{double} and accepts whole numbers from 0 to 170, which
+avoids the \code{int} overflow above.}
+\refs{\file{exercise-03/calculator.cpp}, \file{exercise-03/grammar.txt}}
+
+\exnote{4}{Name\_value}{One vector of records keeps each name with its value, so the two
+can't drift apart as they could with two vectors. The reference assumes the usual Chapter~4
+rules: input ends at \code{NoName 0}, and a repeated name is an error that stops the program.}
+\refs{\file{exercise-04/name\_value.cpp}, \file{exercise-04/notes.md}}
+
+\exnote{5}{Article}{Make the article optional in front of a noun, so that both
+\emph{birds fly} and \emph{the birds fly but the fish swim} are sentences, while
+\emph{the the birds fly} and \emph{the fly birds} are not.}
+\refs{\file{exercise-05/grammar.txt}}
+
+\exnote{6}{Sentence checker}{\type{birds fly but the fish swim .} is OK. The same without the
+dot, or with \type{swim.} joined, is not OK. The reference reads one sentence per line and
+accepts \emph{The} only as the first word.}
+\refs{\file{exercise-06/sentence.cpp}, \file{exercise-06/notes.md}}
+
+\exnote{7}{Bitwise grammar}{One rule per precedence level: unary \code{!} and
+\code{\textasciitilde} tightest, then \code{\&}, then \code{\^{}}, then \code{|}. So
+\code{x|y\^{}z} is \code{x|(y\^{}z)}, \code{x\^{}y\&z} is \code{x\^{}(y\&z)}, and
+\code{\textasciitilde x\&y} is \code{(\textasciitilde x)\&y}.}
+\refs{\file{exercise-07/grammar.txt}}
+
+\exnote{8}{Bulls and Cows}{Count exact positions first, then the remaining matches, without
+counting any letter twice. With secret \type{abcd}, the guess \type{abdc} scores 2 bulls and
+2 cows. The reference uses four different lowercase letters and accepts a fixed secret for
+testing.}
+\refs{\file{exercise-08/bulls\_and\_cows.cpp}}
+
+\exnote{9}{Digits}{Check each character, then subtract \code{'0'} and build the value as
+value~$\times$~10 + digit. \type{123} gives \emph{123 is 1 hundred and 2 tens and 3 ones}.}
+\refs{\file{exercise-09/digits.cpp}}
+
+\exnote{10}{Permutations and combinations}{The analysis and design count as much as the code.
+$P(60,3)=205\,320$, $P(5,3)=60$, $C(5,3)=10$, and choosing 0 gives 1. The reference rejects
+a second number bigger than the first, rejects unknown choices, and reports overflow instead of
+printing a wrong number.}
+\refs{\file{exercise-10/combinatorics.cpp}, \file{exercise-10/design.md}}
+
+\vfill
+{\centering\color{hair}\rule{0.3\linewidth}{0.4pt}\par\vspace{2mm}
+\small\color{quiet}Now on to Chapter~7, where Bjarne finishes the calculator.\par}
+\end{document}
